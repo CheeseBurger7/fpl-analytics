@@ -14,9 +14,15 @@ Numbers come from `fpl blind-score --all` on the frozen `data/processed/blind_gw
 | 9 | 130 | 58 = 0.446 | 72 = 0.554 | n/a (not frozen) | 59 = 0.454 |
 | 10 | 148 | 81 = 0.547 | 69 = 0.466 | n/a (not frozen) | 59 = 0.399 |
 | 11 | 154 | 27 = 0.175 | 55 = 0.357 | 40 = 0.260 | 58 = 0.377 |
-| **Mean** | | 0.373 (n=4) | 0.496 (n=4) | 0.260 (n=1) | 0.410 (n=3) |
+| 12 | 165 | 52 = 0.315 | 61 = 0.370 | 54 = 0.327 | 45 = 0.273 |
+| 13 | 132 | 48 = 0.364 | 46 = 0.348 | **76 = 0.576** | 32 = 0.242 |
+| **Mean** | | 0.362 (n=6) | 0.450 (n=6) | 0.388 (n=3) | 0.349 (n=5) |
 
-Same GWs only (GW9-11): rolling_mean_5 0.389, fpl_ep 0.459, lgbm_xp(ep) 0.410.
+Same GWs only (GW9-13): rolling_mean_5 0.369, fpl_ep 0.419, lgbm_xp(ep) 0.349. GW11-13 (all four):
+rolling_mean_5 0.285, fpl_ep 0.358, lgbm 0.388, lgbm_xp(ep) 0.297.
+GW13: `lgbm` best fresh squad so far (76; Barnes 15, Wirtz (C) 10, Hill 8, Haaland 8, Gibbs-White 8, McBurnie 6).
+`rolling_mean_5` / `fpl_ep` captained McBurnie (6), `lgbm_xp` Barry (5). Top scorers mostly predicted low:
+Thomas-Asante 13 (pred 1.6-2.0), Enzo 11 (2.6-3.0), F.Kadıoğlu 10 (0.6-1.0).
 GW11 was a low-predictability week: top scorers were mostly predicted 1-3 pts (Lewis-Potter 16, Okafor 15,
 Williams-Barnett 13, Ngumoha 13); every fresh XI started Gabriel (1) and N.Jackson (2, captain for two models).
 `lgbm` is frozen from GW11 on (`blind-pick --model`, fixed 2026-11-09); GW8-10 cannot be backfilled blind.
@@ -31,18 +37,28 @@ at freeze time. The frozen `manual` key is scored by `blind-score` as predictor 
 | 9 | 69 / 88 = 0.784 | 69 / 88 = 0.784 | n/a | 78 / 88 = 0.886 |
 | 10 | none (file held the GW9 squad) | none | n/a | none |
 | 11 | 37 / 54 = 0.685 | 38 / 54 = 0.704 | 44 / 54 = 0.815 | 46 / 54 = 0.852 |
+| 12 | 62 / 81 = 0.765 | 61 / 81 = 0.753 | 64 / 81 = 0.790 | 63 / 81 = 0.778 |
+| 13 | 46 / 50 = 0.920 | 47 / 50 = 0.940 | 47 / 50 = 0.940 | 37 / 50 = 0.740 |
+
+GW13 `entry` row by hand (real GW13 15). Captain Wirtz (10, the hindsight best) for three models, Konsa (0) for
+`lgbm_xp`. All four bench Calafiori (0).
+
+GW12 `entry` row also by hand (same method, real GW12 15). Captains: Wirtz (7) for `fpl_ep` / `lgbm_xp`,
+Haaland (9) for `lgbm`, Konsa (1) for `rolling_mean_5`. Hindsight best captain: Tavernier (10).
 
 GW11 `entry` row computed by hand (not in the frozen file: the squad was not stored at freeze time):
 `pick_lineup` on each predictor's frozen GW11 predictions over the user's real 15. Captains: Konsa (1) for
 three models, Palmer (2) for `lgbm`.
 
 The user's real team is scored by `blind-score` as predictor `manual` (hand-added key in the frozen
-file): GW10 48 / 71 = 0.676, GW11 44 / 54 = 0.815 (best XI + captain from the same 15, no auto-subs).
+file): GW10 48 / 71 = 0.676, GW11 44 / 54 = 0.815, GW12 62 / 81 = 0.765, GW13 45 / 50 = 0.900 (mean 0.789, n=4) (best XI + captain from the same 15, no auto-subs).
 GW11 hindsight: Calvert-Lewin (9) as captain instead of Haaland (2) was the main gap (+7). Use it to see how much
 lineup / captain choice cost, independent of which model was followed.
 
 User's real points: GW8 63, GW9 77, GW10 48 (18 on the bench: Muharemović 10, Gomez 9, Davis -1), GW11 44
-(6 on the bench; overall rank 1.93m -> 1.61m).
+(6 on the bench; overall rank 1.93m -> 1.61m), GW12 62 (captain Wirtz 7 x2; 19 on the bench: Davis 9,
+Muharemović 8, Gomez 2; overall rank 1.61m -> 1.23m), GW13 46 (captain Haaland 8 x2, Wirtz 10 was vice; 3 on the
+bench; overall rank 1.23m -> 1.30m).
 
 ## 3. Per-player accuracy (players predicted >= 1.0 pts; MAE and Spearman vs actual)
 Printed by `fpl blind-score` since 2026-11-09 (`fpl.live.blind_accuracy`).
@@ -53,10 +69,15 @@ Printed by `fpl blind-score` since 2026-11-09 (`fpl.live.blind_accuracy`).
 | 9 | n / MAE / Spearman | 288 / 2.00 / 0.423 | 273 / 1.95 / 0.384 | n/a | 254 / 1.80 / 0.400 |
 | 10 | n / MAE / Spearman | 299 / 2.13 / 0.327 | 279 / 2.22 / 0.317 | n/a | 268 / 2.18 / 0.245 |
 | 11 | n / MAE / Spearman | 298 / 2.37 / 0.266 | 271 / 2.43 / 0.281 | 307 / 2.12 / 0.328 | 263 / 2.22 / 0.318 |
+| 12 | n / MAE / Spearman | 294 / 2.31 / 0.332 | 276 / 2.30 / 0.304 | 313 / 2.06 / 0.348 | 258 / 2.12 / 0.258 |
+| 13 | n / MAE / Spearman | 294 / 2.17 / 0.196 | 262 / 2.28 / 0.132 | 299 / 1.86 / 0.227 | 251 / 1.99 / 0.125 |
 
 MAE and Spearman are within noise of each other on every GW so far; `lgbm_xp(ep)` had the best MAE in
 GW9 and the worst Spearman in GW10. GW11 (first live `lgbm`): `lgbm` best on both MAE and Spearman, yet
 its fresh squad was the second worst (40): per-player accuracy and squad captured fraction disagree.
+GW12: `lgbm` best on both again (MAE 2.06, Spearman 0.348), fresh squad second (54).
+GW13: `lgbm` best on both for the third GW running (MAE 1.86, Spearman 0.227; every model's Spearman low) and
+best fresh squad (76).
 
 ## 4. Transfer ledger: which model proposed what, and what happened
 Record each real transfer and the plan lines of every model at decision time, then fill "realised" once
@@ -64,9 +85,57 @@ the horizon is over (compare the transfer's player points with the sold player's
 
 | GW | Real transfer | Proposed by | Predicted gain (horizon) | Realised |
 |---|---|---|---|---|
-| 10 | Gibbs-White -> Mbeumo | `lgbm` (+5.0 over GW10-12; `fpl_ep` did not propose it) | +5.0 over GW10-12 (Mbeumo 15.4 vs Gibbs-White 9.6) | GW10: Mbeumo 2, Gibbs-White 5 (-3). GW11: Mbeumo 1 (21 min), Gibbs-White 2 (-1). Running -4, GW12 pending |
-| 11 | **None** (user kept Calvert-Lewin, rolled the free transfer; counterfactual: Calvert-Lewin -> N.Jackson) | `lgbm` +5.9, `fpl_ep` +20.0, `rolling_mean_5` +18.4 (all best 1-transfer); `lgbm_xp` proposed Rogers -> Neto instead | +5.9 (`lgbm`) over GW11-14 if made | GW11: Calvert-Lewin 9, N.Jackson 2: holding gained +7. GW12-14 pending |
-| 12 | **Raya -> A.Becker, Mbeumo -> Wirtz** (both free, made 2026-11-27; bank ~2.5m) | Hybrid of `lgbm` (keeper: Raya shoulder 50%) and the `ep` models (Wirtz); cross-scored on snapshot 19: `lgbm` +7.5, `fpl_ep` +37.6, `rolling_mean_5` +14.0, `lgbm_xp` +33.3. Rejected: `lgbm`'s Raya + Calafiori -> A.Becker + Gabriel (+10.5, ~0.2m short), Palmer -> B.Fernandes, Mbeumo -> Groß | +7.5 (`lgbm`) over GW12-15 | pending: A.Becker + Wirtz vs Raya + Mbeumo GW12-15 |
+| 10 | Gibbs-White -> Mbeumo | `lgbm` (+5.0 over GW10-12; `fpl_ep` did not propose it) | +5.0 over GW10-12 (Mbeumo 15.4 vs Gibbs-White 9.6) | GW10: Mbeumo 2, Gibbs-White 5 (-3). GW11: Mbeumo 1 (21 min), Gibbs-White 2 (-1). GW12: Mbeumo 1 (45 min; already sold), Gibbs-White 13. **Final GW10-12: 4 vs 20 = -16** |
+| 11 | **None** (user kept Calvert-Lewin, rolled the free transfer; counterfactual: Calvert-Lewin -> N.Jackson) | `lgbm` +5.9, `fpl_ep` +20.0, `rolling_mean_5` +18.4 (all best 1-transfer); `lgbm_xp` proposed Rogers -> Neto instead | +5.9 (`lgbm`) over GW11-14 if made | GW11: Calvert-Lewin 9, N.Jackson 2: holding gained +7. GW12: 7 vs 2 (+5). GW13: 2 vs 2 (0). Running +12, GW14 pending |
+| 12 | **Raya -> A.Becker, Mbeumo -> Wirtz** (both free, made 2026-11-27; bank ~2.5m) | Hybrid of `lgbm` (keeper: Raya shoulder 50%) and the `ep` models (Wirtz); cross-scored on snapshot 19: `lgbm` +7.5, `fpl_ep` +37.6, `rolling_mean_5` +14.0, `lgbm_xp` +33.3. Rejected: `lgbm`'s Raya + Calafiori -> A.Becker + Gabriel (+10.5, ~0.2m short), Palmer -> B.Fernandes, Mbeumo -> Groß | +7.5 (`lgbm`) over GW12-15 | GW12: A.Becker 3 vs Raya 2 (+1); Wirtz 7 (captained, 14) vs Mbeumo 1 (45 min) (+6 before captaincy). GW13: A.Becker 2 vs Raya 2 (0); Wirtz 10 vs Mbeumo 4 (+6). Running +13 (before captaincy), GW14-15 pending |
+| 13 | **Davis -> Hill** (free, made 2026-11-30; bank 2.5 -> 0.8) | Positive under all four on snapshot 21: +4.5 / +16.4 / +16.0 / +5.2 (lgbm / fpl_ep / rm5 / lgbm_xp); not the top line of any single model | +4.5 (`lgbm`) over GW13-16 | GW13: Hill 8 vs Davis 1 (+7). GW14-16 pending |
+
+| 14 | **Palmer -> Gibbs-White** (free, made 2026-12-04; bank 0.8 -> ~2.5) | Positive under all four on snapshot 24: +7.0 / +16.8 / +8.0 / +7.0 (lgbm / fpl_ep / rm5 / lgbm_xp); best minimum | +7.0 (`lgbm`) over GW14-17 | pending |
+
+Model plans at the GW14 decision (2026-12-04, snapshot 24, squad = GW13 picks, bank 0.8m, 1 free, bench boost left,
+GW14-17). Hold = `lgbm` 186.6 / `fpl_ep` 286.4 / `rolling_mean_5` 276.0 / `lgbm_xp` 224.5. Best single per model: `lgbm`
+Wirtz -> Gibbs-White +9.4 (but -30.0 / -20.8 / -25.8 elsewhere: Wirtz `ep_next` 11.0); `fpl_ep` Palmer -> Barnes +21.6;
+`rolling_mean_5` Calvert-Lewin -> McBurnie +13.4 (McBurnie suspended for GW14, status `s`); `lgbm_xp` Tavernier -> Alysson
++36.7 (`lgbm_xp` gives Alysson a flat 10.3). Best with one hit: `lgbm` Calafiori + Tavernier -> Murillo + Gibbs-White
++11.3 net; `fpl_ep` Rogers + Palmer -> O.Dango + Barnes +28.8; rm5 Palmer + Calvert-Lewin -> Barnes + McBurnie +21.4;
+`lgbm_xp` Tavernier + Calvert-Lewin -> Alysson + Barry +59.1. Cross-scored (lgbm / fpl_ep / rm5 / lgbm_xp):
+Palmer -> Gibbs-White +7.0 / +16.8 / +8.0 / +7.0 (bank 2.5); Rogers -> Gibbs-White +5.0 / +16.8 / +8.0 / +7.6;
+Tavernier -> Barnes +2.0 / +10.8 / +8.0 / +6.1; Palmer -> Barnes -2.1 / +21.6 / +12.0 / +5.5; Calafiori -> Murillo
++4.2 / 0 / 0 / +2.6; Palmer + Tavernier -> Barnes + Gibbs-White (hit) +5.0 / +23.6 / +12.0 / +9.1 (below the single move
+under `lgbm`); Tavernier -> Gibbs-White unaffordable (-0.2m). Gibbs-White NFO 7.9m, fixtures BHA(h4) SUN(a3) EVE(h3)
+MUN(a3), `lgbm` 5.6 per GW, 8 pts GW13 (12.5% owned). Palmer CHE 9.6m, `ep_next` 2.0, 2 pts in each of GW10-13.
+GW14 lineup after Palmer -> Gibbs-White: captain Wirtz for `fpl_ep` / rm5 / `lgbm_xp`, Gibbs-White (5.6) for `lgbm`;
+`lgbm` and rm5 XI A.Becker; Hill, Muharemović, Van Hecke; Tavernier, Rogers, Wirtz, Gibbs-White; Evanilson,
+Calvert-Lewin, Haaland (bench Bentley, Konsa, Calafiori, Gomez). First GW14 kickoff 2026-12-05 12:30.
+GW14 frozen 2026-12-04 (snapshot 24, `blind_gw14.json`, all four predictors, squad = GW13 picks, no `entry`).
+Barnes considered 2026-12-04 (user's idea): NEW 6.2m, 2 / 2 / 7 / 9 / 15 pts GW9-13 (all 90'), SUN(h2) IPS(a2) BRE(a4)
+MCI(h4). Palmer -> Gibbs-White minus Palmer -> Barnes: `lgbm` +9.1, `fpl_ep` -4.8, rm5 -4.0, `lgbm_xp` +1.5 (models
+split). Palmer -> Barnes leaves 4.2m in the bank; GW14 captain Wirtz for three models, Rogers for `lgbm`.
+User chose Gibbs-White over Barnes (trusting `lgbm`). Counterfactual to track: Barnes vs Gibbs-White GW14-17.
+
+Model plans at the GW13 decision (2026-11-30, snapshot 21, squad = GW12 picks, bank 2.5m, 1 free, bench boost
+left, GW13-16; no blank / double GWs; squad all fit). Hold = `lgbm` 200.1 / `fpl_ep` 287.6 / `rolling_mean_5` 292.0 /
+`lgbm_xp` 192.2. Best single per model: `lgbm` Calafiori -> Gabriel +6.0; `fpl_ep` Haaland -> McBurnie +18.8;
+`rolling_mean_5` Calvert-Lewin -> McBurnie +24.0; `lgbm_xp` Davis -> Branthwaite +16.7. Best 2 (one hit) per model:
+`lgbm` Calafiori + Gomez -> De Cuyper + Gibbs-White +7.0 net; `fpl_ep` Palmer + Haaland -> McBurnie + Okafor +32.8;
+`rolling_mean_5` Davis + Calvert-Lewin -> Hill + McBurnie +36.0; `lgbm_xp` Davis + Haaland -> Branthwaite + Barry +25.4.
+Cross-scored (lgbm / fpl_ep / rm5 / lgbm_xp): Davis -> Hill +4.5 / +16.4 / +16.0 / +5.2 (best minimum);
+Calafiori -> Hill +4.0 / +16.4 / +16.0 / +5.2; Calafiori -> Gabriel +6.0 / +3.2 / +11.2 / +1.1 (bank 0.3 at `now_cost`,
+selling price may block it); Palmer -> Gibbs-White +2.7 / +14.0 / +4.0 / +9.7 (frees 1.9m); Haaland -> McBurnie
+-6.3 / +18.8 / +23.2 / +8.3; Calvert-Lewin -> McBurnie +0.5 / +12.0 / +24.0 / +3.5. With a hit: Davis -> Hill + Palmer ->
+Gibbs-White +3.2 / +22.0 / +16.0 / +10.5 (worse than the single move under `lgbm`). Context: Palmer 2, 2, 2 pts in
+GW10-12, `ep_next` 2.0, benched by three models; McBurnie 12 / 13 / 12 in his last three (2.9% owned).
+GW13 lineup after Davis -> Hill: captain Wirtz (`lgbm` 5.7, `fpl_ep` 9.0, `rolling_mean_5` 8.4; `lgbm_xp` Konsa).
+`lgbm` XI A.Becker; Konsa, Hill, Van Hecke; Tavernier, Rogers, Palmer, Wirtz; Evanilson, Calvert-Lewin, Haaland
+(bench Bentley, Muharemović, Calafiori, Gomez); the other three start Muharemović and bench Palmer.
+Palmer -> Szoboszlai checked 2026-11-30 (snapshot 21): 6.8m LIV MID (3rd Liverpool with A.Becker + Wirtz), 0 / 1 / 7 /
+9 / 10 pts GW8-12, `ep_next` 6.8, FDR 2h 4a 3h 3h; frees 2.9m (bank 5.4). Gains -3.7 / +14.4 / +6.4 / +0.0; with Davis
+-> Hill (hit) -3.2 / +22.4 / +18.4 / +1.2. Weaker than Palmer -> Gibbs-White under `lgbm` and `lgbm_xp`.
+GW13 frozen 2026-11-30 (snapshot 21, `blind_gw13.json`, all four predictors, squad = GW12 picks, no `entry`).
+2026-12-03: `manual` added to `blind_gw13.json` from `entry_picks` (A.Becker; Van Hecke, Calafiori, Hill; Palmer,
+Tavernier, Rogers, Wirtz (V); Calvert-Lewin, Haaland (C), Evanilson; bench Bentley, Konsa, Muharemović, Gomez).
+`blind-score` refused GW13 until FPL set `finished` on every fixture: the flag lags the final whistle by about a
+day (snapshot 23 on 2026-12-03 had 9 played fixtures still `false`). Scored 2026-12-04 on snapshot 24.
 
 Model plans at the GW12 decision (2026-11-25, snapshot 17, squad = GW11 picks, bank 1.6m, 2 free, GW12-15;
 hold = `lgbm` 200.6 / `fpl_ep` 262.0 / `rolling_mean_5` 291.6 / `lgbm_xp` 175.0). Best per model: `lgbm` Raya +
@@ -119,8 +188,14 @@ GW10 outcomes for the other candidates (actual vs [rolling_mean_5 / fpl_ep / lgb
 - Groß 10 [5.4 / 3.2 / 3.4].
 One GW per line: do not conclude from a single row. The ledger exists so the sums over many GWs are honest.
 
-## 5. Reading the evidence so far (2026-11-25, after GW11)
-- `fpl_ep` leads on fresh squads over 4 GWs (0.496), but its per-player ranking is no better than the
+## 5. Reading the evidence so far (2026-12-04, after GW13)
+- GW13 update: `lgbm` best fresh (0.576, the best single-GW score by any model) and best per-player for the third
+  GW running; over GW11-13 `lgbm` now leads fresh (0.388 vs `fpl_ep` 0.358). `lgbm_xp` last on fresh and on the
+  user's squad. n=3 for `lgbm`: still noise-level, but the per-player edge is consistent.
+- GW12 update: `lgbm` best per-player for the second GW running (MAE 2.06, Spearman 0.348) and best on the
+  user's squad (0.790); `fpl_ep` best fresh squad again (0.370). Over GW11-12 `fpl_ep` 0.364 > `lgbm_xp`
+  0.325 > `lgbm` 0.294 > `rolling_mean_5` 0.245 (fresh).
+- `fpl_ep` leads on fresh squads over 5 GWs (0.471), but its per-player ranking is no better than the
   others (Spearman 0.21-0.38 for every model), and it is flat across the horizon (ignores fixtures).
 - `lgbm_xp(ep)` is second on fresh squads (0.410, n=3) and best on the user's squad (GW9 0.886, GW11 0.852).
 - `lgbm` (what `fpl transfers` uses): first live GW11 = worst-but-one fresh (0.260) and best per-player
