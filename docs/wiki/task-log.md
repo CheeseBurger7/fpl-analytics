@@ -12,10 +12,10 @@ Start from `main`; read `status.md`, `glossary.md`, `decisions.md`.
    `model-scoreboard.md`, before the first kickoff (add the user's squad as `entry`, see below), `fpl transfers --gw N`; after
    the GW `fpl snapshot`, `fpl blind-score --gw N` and `--all`. Record the numbers in `status.md`. The live
    `ep` history is the only clean test of the `xp` / `ep`-as-`xp` question; GW8-9 exist so far.
-2. **GW12:** transfers made 2026-11-27 (Raya -> A.Becker, Mbeumo -> Wirtz; ledger row in
-   `model-scoreboard.md`), frozen to `blind_gw12.json` (snapshot 20). Next: after the deadline (2026-11-27
-   18:30 UTC) `fpl entry` and add `manual` from `entry_picks` GW12 (xi = slots 1-11, captain, vice, bench);
-   after GW12 `fpl snapshot`, `fpl history`, `fpl blind-score --gw 12`, `--all`. GW13 has 1 free transfer.
+2. **GW15:** user made Gomez -> Barnes; frozen 2026-12-11 (`blind_gw15.json`, snapshot 29; ledger row done). Next: after
+   the deadline `fpl entry` + `manual` from `entry_picks` GW15; after GW15 wait until all fixtures are `finished` (~1 day),
+   then `fpl snapshot`, `fpl history`, `blind-score --gw 15`. Ledger rows to fill: Raya / Mbeumo (ends GW15), Hill vs Davis
+   (ends GW16), Gibbs-White vs Palmer (ends GW17), Barnes vs Gomez (ends GW18). GW16 candidate: Calafiori -> De Cuyper.
 
 ## Current-GW notes (GW10-12, run 2026-11-03, squad = GW9 picks, bank 1.7, 1 free, bench boost left)
 - `lgbm` (default): hold 150.7; best 1 transfer Gibbs-White -> Mbeumo 155.7 (+5.0); 2 transfers 155.3;
@@ -64,7 +64,9 @@ Planner / chips
 - Chip timing: fixture-aware predictions so timing can beat "play early"; gain net of normal transfers;
   selling-price-aware chip squads. **No blank or double gameweeks exist yet** (every team plays once in
   each of the 38 GWs in snapshot 9); re-check after each snapshot before planning bench boost.
-- Multi-step transfer plans; live selling prices from `entry` data (the backtest already models them).
+- Multi-step transfer plans; live selling prices from `entry` data (the backtest already models them). **Priority:**
+  in GW15 `fpl transfers` (`now_cost`) proposed `lgbm` lines 0.1-0.4m unaffordable at real selling prices; compute
+  `sell_prices` from `entry_transfers` + first `element_history` value and pass them to `plan_transfers`.
 - The planner backtest was not rerun after the DGW `xp` fix; absolute totals stay optimistic.
 Tooling
 - `fpl lineup` / `fpl squad` CLI command to replace the Python snippets in `running-predictions.md`.
@@ -76,7 +78,7 @@ Tooling
 
 ## Open questions
 - Does `ep`-as-`xp` (`lgbm_xp(ep)`) beat `fpl_ep` and `lgbm` over several GWs? GW8 0.828 vs 0.566 (fresh,
-  different computation); GW9 fresh 0.454 vs 0.554; GW10 0.399 vs 0.466 (and rolling_mean_5 0.547); GW11 0.377 vs 0.357 (`lgbm` 0.260). Two of four GWs
-  lose to `fpl_ep`; needs more GWs.
+  different computation); GW9 fresh 0.454 vs 0.554; GW10 0.399 vs 0.466 (and rolling_mean_5 0.547); GW11 0.377 vs 0.357 (`lgbm` 0.260); GW12 0.273 vs 0.370 (`lgbm` 0.327); GW13 0.242 vs 0.348 (`lgbm` 0.576); GW14 0.433 vs 0.242 (`lgbm` 0.363).
+  Four of six scored GWs (GW9-14) lose to `fpl_ep`; GW11-14 means 0.331 vs 0.329 (`lgbm` 0.382); needs more GWs.
 - After `fpl entry` on 2026-10-30, `entry_transfers` had no GW9 row although the Pedro -> Evanilson
   transfer was made; unverified whether the public endpoint only lists transfers after the deadline.
