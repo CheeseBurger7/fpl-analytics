@@ -1,4 +1,4 @@
-# Status (last updated: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
+# Status (last updated: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
 
 ## Done
 | PR | What |
@@ -15,6 +15,7 @@
 | (this PR) | New [model-scoreboard.md](model-scoreboard.md): per-model live scores and transfer ledger; `blind-pick --model` now also freezes plain `lgbm` (was missing: GW8-10 have no live `lgbm` score); GW10 scored 2026-11-09 (fresh rolling_mean_5 0.547, fpl_ep 0.466, lgbm_xp(ep) 0.399; user's real team 48 pts, 18 on bench); 3-GW means in the standing chores |
 | (this PR) | GW12 scored (fresh rm5 0.315, fpl_ep 0.370, lgbm 0.327, lgbm_xp 0.273; user 62 = 0.765; `lgbm` best per-player); GW13 plan (Davis -> Hill, positive under all four) and freeze (snapshot 21) |
 | (this PR) | GW13 scored (snapshot 24, ceiling 132): fresh rm5 0.364, fpl_ep 0.348, **lgbm 0.576**, lgbm_xp 0.242; user 46 (XI 45 / 50 = 0.900); `lgbm` best per-player (MAE 1.86) for the third GW; Davis -> Hill +7 in GW13; GW14 plan (Palmer -> Gibbs-White, positive under all four) and freeze (snapshot 24) |
+| (this PR) | GW14 scored (snapshot 25, ceiling 157): fresh rm5 0.248, fpl_ep 0.242, lgbm 0.363, **lgbm_xp 0.433**; user 47 (XI 47 / 57 = 0.825, beat all four models on the same 15); `lgbm_xp` best Spearman (0.291), MAE tied with `lgbm`; Calvert-Lewin hold final +24 over GW11-14; Palmer -> Gibbs-White -2 in GW14; GW15 plan (Gomez -> Barnes, positive under all four; selling prices block `lgbm`'s Gabriel lines); user made Gomez -> Barnes; GW15 frozen (snapshot 29) |
 | #31 | GW11 scored, GW12 transfers (Raya -> A.Becker, Mbeumo -> Wirtz) and freeze |
 | #29 | GW10 frozen (`blind_gw10.json`, snapshot 12) and transfer decision logged: Gibbs-White -> Mbeumo (`lgbm` +5.0 over GW10-12) |
 | #27 | GW9 scored (fresh rolling_mean_5 0.446, fpl_ep 0.554, lgbm_xp(ep) 0.454; entry 0.784 / 0.784 / 0.886); task-log.md reduced to next task + improvements |
@@ -113,6 +114,17 @@ Standing chores (do whenever a GW passes):
   3-4-3 A.Becker; Hill, Muharemović, Van Hecke; Tavernier, Rogers, Wirtz, Gibbs-White; Evanilson, Calvert-Lewin,
   Haaland; bench Bentley, Konsa, Calafiori, Gomez; captain Wirtz (vice Gibbs-White). Details: model-scoreboard.md
   section 4. Next: after the deadline `fpl entry` + `manual`.
+- **GW14 scored 2026-12-07** (snapshot 25; ceiling 157; `manual` from `entry_picks`): fresh rolling_mean_5 39 = 0.248,
+  fpl_ep 38 = 0.242, lgbm 57 = 0.363, lgbm_xp 68 = 0.433. Means GW11-14 (all four): 0.276 / 0.329 / 0.382 / 0.331. User 47
+  (captain Haaland 6; Calvert-Lewin 13 was the best captain), XI 47 / 57 = 0.825; models on the user's 15: 0.754 / 0.754 /
+  0.772 / 0.789. Per-player MAE 2.33 / 2.39 / 2.10 / 2.09, Spearman 0.286 / 0.243 / 0.252 / 0.291. Ledger: Calvert-Lewin
+  hold +24 final (GW11-14); Gibbs-White 3 vs Palmer 5; Hill, A.Becker, Wirtz level with the players sold.
+- **GW15 plan 2026-12-08** (snapshot 26, 1 free, bank 2.4m, first kickoff 2026-12-12 15:00): recommended Gomez ->
+  Barnes (+3.7 / +20.8 / +12.0 / +8.3, positive under all four; bank 1.0). `lgbm`'s own top lines (Gabriel) are
+  unaffordable at real selling prices. Cunha, Groß, De Cuyper, Vuskovic also checked (all below it). **User made
+  Gomez -> Barnes (2026-12-11)**; GW15 frozen (snapshot 29, `blind_gw15.json`, all four). XI advice: 3-4-3 A.Becker;
+  Hill, Muharemović, Van Hecke; Wirtz, Barnes, Gibbs-White, Tavernier (Rogers for `lgbm`); Evanilson, Calvert-Lewin,
+  Haaland; captain Wirtz (Haaland for `lgbm`). Details: model-scoreboard.md section 4. Next: after the deadline `fpl entry` + `manual` from `entry_picks`.
 - GW11 run 2026-11-09 (snapshot 15): squad = GW10
   picks, bank 1.6m, 1 free, bench boost left, no blank / double GWs in the schedule. Calvert-Lewin ->
   N.Jackson is the best single transfer for `lgbm` (+5.9), `fpl_ep` and `rolling_mean_5`; no hit is worth
