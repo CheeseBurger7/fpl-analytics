@@ -12,10 +12,9 @@ Start from `main`; read `status.md`, `glossary.md`, `decisions.md`.
    `model-scoreboard.md`, before the first kickoff (add the user's squad as `entry`, see below), `fpl transfers --gw N`; after
    the GW `fpl snapshot`, `fpl blind-score --gw N` and `--all`. Record the numbers in `status.md`. The live
    `ep` history is the only clean test of the `xp` / `ep`-as-`xp` question; GW8-9 exist so far.
-2. **GW15:** user made Gomez -> Barnes; frozen 2026-12-11 (`blind_gw15.json`, snapshot 29; ledger row done). Next: after
-   the deadline `fpl entry` + `manual` from `entry_picks` GW15; after GW15 wait until all fixtures are `finished` (~1 day),
-   then `fpl snapshot`, `fpl history`, `blind-score --gw 15`. Ledger rows to fill: Raya / Mbeumo (ends GW15), Hill vs Davis
-   (ends GW16), Gibbs-White vs Palmer (ends GW17), Barnes vs Gomez (ends GW18). GW16 candidate: Calafiori -> De Cuyper.
+2. **GW16:** user chose Van Hecke -> Kayode 2026-12-17 (ledger row added). GW16 frozen 2026-12-17 (snapshot 33). Next: optional re-freeze on
+   2026-12-19 before 12:30 if news moves (Calvert-Lewin 75%); after the deadline `fpl entry` + `manual` from `entry_picks` GW16. Ledger rows
+   still open: Hill vs Davis (ends GW16), Gibbs-White vs Palmer (ends GW17), Barnes vs Gomez (ends GW18).
 
 ## Current-GW notes (GW10-12, run 2026-11-03, squad = GW9 picks, bank 1.7, 1 free, bench boost left)
 - `lgbm` (default): hold 150.7; best 1 transfer Gibbs-White -> Mbeumo 155.7 (+5.0); 2 transfers 155.3;
