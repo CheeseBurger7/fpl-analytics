@@ -59,3 +59,20 @@
   variants via `--lag-xp`) together; never quote `lgbm_xp` / planner totals as realistic.
 - **`xp` is split over DGW fixture rows.** vaastav repeats the round `xp` on each row; dividing by the
   row count makes it a per-fixture forecast that sums to the round (2026-10-29).
+- **Captaincy (checked 2026-12-22, after GW16).** Walk-forward over 2022-23..2025-26 (147 GWs, per-season fits;
+  script not committed, hook on `run_backtest`): captain pool = the 5 most-owned players each GW (vaastav
+  `selected`). Actual captain points per GW: `lgbm` argmax 7.42, `fpl_xp_prev` 7.35, `rolling_mean_5` 6.71, most owned
+  6.44, most expensive 6.34, random pool member 5.61, hindsight 12.03 (pool of 10: `lgbm` 7.24, most owned 6.44,
+  hindsight 13.30). `lgbm` argmax restricted to the top-3 owned: 7.38 (same as unrestricted). So `lgbm` has some
+  captain skill (~+1 / GW over "captain the template", ~2 standard errors), and ~5 pts / GW of the hindsight gap is
+  unpredictable hauls. Live GW11-16 on the user's squad: `lgbm` 32, `fpl_ep` 29, always Haaland 44, hindsight 70: 6 GWs,
+  inside noise (se ~2 pts / GW). Not tested historically: argmax over a whole 15 that holds low-owned mids (Gibbs-White
+  captained in GW14 and GW16 was outside the top 20 owned).
+  Pool test inside each predictor's own optimised 15 (same 147 GWs; captain points per GW, no pool / top-10 owned):
+  `lgbm` 7.04 / 7.30 (XI + captain 62.01 / 62.27), `fpl_xp_prev` 6.13 / 7.05, `rolling_mean_5` 6.25 / 6.23; top-20
+  owned, MID/FWD only, top-10 owned MID/FWD and "squad's 3 priciest" were no better for `lgbm`. **Adopted 2026-12-22:**
+  `captain_pool` = the 10 most-owned players, default in `fpl transfers` and `blind-pick` (`--captain-pool 0` turns it
+  off). Expected gain is small (~+0.3 pts / GW for `lgbm`, ~10 per season). Live GW10-16 (`blind-score` `squad` vs
+  `squad-cp`): `lgbm` 32 -> 35 captain pts (GW16 Haaland 13 instead of Gibbs-White 2), `fpl_ep` 37 -> 18, rm5 31 -> 27,
+  `lgbm_xp` 21 -> 25: the top-10 owned includes cheap DEF / GK enablers (Raya, Konsa, Calafiori) and can exclude a
+  premium (Wirtz, GW12-14), so `ep`-model captains suffer. Re-check after ~10 more live GWs.

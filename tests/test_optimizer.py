@@ -154,3 +154,18 @@ def test_perfect_predictor_captures_everything(season_data):
     summary = {r["predictor"]: r for r in res.summary()}
     assert summary["oracle"]["captured_fraction"] == pytest.approx(1.0)
     assert summary["flat"]["captured_fraction"] < 1.0
+
+
+def test_captain_pool_limits_the_captain_and_falls_back_to_best_starter():
+    pool = _pool(1)
+    squad = optimize_squad(pool).squad
+    by_id = {p.id: p for p in pool}
+    free = pick_lineup(pool, squad)
+    others = [i for i in free.xi if i != free.captain]
+    allowed = min(others, key=lambda i: by_id[i].points)  # weakest starter is the only option
+    sel = pick_lineup(pool, squad, captain_pool=[allowed])
+    assert sel.captain == allowed and sel.captain in sel.xi
+    # nobody from the pool in the squad: captain the best starter, objective as without a pool
+    outsider = next(p.id for p in pool if p.id not in squad)
+    fb = pick_lineup(pool, squad, captain_pool=[outsider])
+    assert fb.captain == free.captain and fb.objective == pytest.approx(free.objective)

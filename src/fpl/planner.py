@@ -74,6 +74,7 @@ def plan_transfers(
     bench_weight: float = 0.001,
     chip: str | None = None,
     chip_gw: int = 0,
+    captain_pool: Collection[int] | None = None,
 ) -> list[Plan]:
     """One best ``Plan`` per feasible transfer count 0..max_transfers, ordered by that count.
 
@@ -81,6 +82,8 @@ def plan_transfers(
     is the predicted points in horizon gameweek g (missing = 0, e.g. a blank). Compare plans by
     ``net``; the 0-transfer plan is the baseline. ``chip`` plays that chip in horizon gameweek
     ``chip_gw`` (see the module docstring); ``net`` then includes the chip's effect.
+    ``captain_pool`` limits the captain bonus to those ids (e.g. the most-owned players); in a
+    gameweek with no pool member in the XI the captain is the best predicted starter.
     """
     try:
         import numpy as np
@@ -147,6 +150,7 @@ def plan_transfers(
     lo = np.array([row[1] for row in rows], dtype=float)
     hi = np.array([row[2] for row in rows], dtype=float)
 
+    in_pool = np.array([captain_pool is None or p.id in set(captain_pool) for p in players])
     cost = np.zeros(nv)
     for g in range(horizon):
         w = discount**g
@@ -155,7 +159,7 @@ def plan_transfers(
         bench = 1.0 - bench_weight if (chip == "bboost" and g == chip_gw) else bench_weight
         cost[Q(g) : Q(g) + n] -= w * bench * pts
         cost[S(g) : S(g) + n] = -w * (1 - bench) * pts
-        cost[C(g) : C(g) + n] = -w * pts * (2 if (chip == "3xc" and g == chip_gw) else 1)
+        cost[C(g) : C(g) + n] = -w * pts * in_pool * (2 if (chip == "3xc" and g == chip_gw) else 1)
 
     plans = []
     # a free hit / wildcard in the first gameweek makes any transfers now pointless
@@ -170,6 +174,15 @@ def plan_transfers(
         hit = HIT_COST * max(0, k - free_transfers)
         gross = float(-res.fun)
         y0 = n * (1 + 2 * horizon)
+        captains = []
+        for g in range(horizon):
+            c = next(i for i in range(n) if z[C(g) + i])
+            if not in_pool[c]:  # no pool member starts: the bonus goes to the best starter
+                c = max((i for i in range(n) if z[S(g) + i]), key=lambda i: points[g].get(
+                    players[i].id, 0.0))
+                mult = 2 if (chip == "3xc" and g == chip_gw) else 1
+                gross += discount**g * mult * points[g].get(players[c].id, 0.0)
+            captains.append(players[c].id)
         plans.append(Plan(
             transfers=k,
             out=tuple(sorted(squad - new)),
@@ -177,8 +190,7 @@ def plan_transfers(
             hit=hit,
             squad=tuple(sorted(new)),
             xi=tuple(tuple(players[i].id for i in range(n) if z[S(g) + i]) for g in range(horizon)),
-            captain=tuple(next(players[i].id for i in range(n) if z[C(g) + i])
-                          for g in range(horizon)),
+            captain=tuple(captains),
             gross=gross, net=gross - hit,
             bank=budget - sum(u for u, p in zip(unit, players, strict=True) if p.id in new),
             chip=chip, chip_gw=chip_gw if chip else None,

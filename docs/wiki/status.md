@@ -1,4 +1,4 @@
-# Status (last updated: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
+# Status (last updated: 2026-12-22, GW16 scored, captain pool; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
 
 ## Done
 | PR | What |
@@ -31,6 +31,7 @@
 | (not merged) | Odds-derived features (1X2, xG, clean sheet): captured 0.400 -> 0.415, noise, reverted |
 | (not merged) | Component models + lagged goal/assist/xG rates tried and reverted: no gain vs `lgbm` |
 | #17 | `fpl.horizon` per-horizon models (better MAE, no planner gain; opt-in); LightGBM tuning sweep: defaults kept |
+| (this PR) | Captain pool: `captain_pool` in `optimize_squad` / `pick_lineup` / `plan_transfers`, `--captain-pool K` (default 10 most owned) in `fpl transfers` / `blind-pick`; `blind-score` prints captain pts vs hindsight and per-predictor `squad` / `squad-cp` rows on the `manual` 15. Backtest (147 GWs, own squad): `lgbm` captain 7.04 -> 7.30 pts / GW |
 | #16 | Planner backtest: selling price + auto-subs, sell-price budget fix; ICT features (no gain) |
 
 How to produce a GW's predictions / lineup / transfers: [running-predictions.md](running-predictions.md).
@@ -139,6 +140,13 @@ Standing chores (do whenever a GW passes):
   squad in the file = GW15 picks). XI advice (`lgbm`): A.Becker; Hill, Muharemović, Kayode; Gibbs-White (C), Rogers, Wirtz,
   Tavernier, Barnes; Haaland (V), Evanilson; bench Calvert-Lewin (75%), Calafiori, Konsa, Bentley. `ep` models / `lgbm_xp`:
   captain Wirtz, start Calvert-Lewin (`ep`) over Evanilson. Details: model-scoreboard.md section 4.
+- **GW16 scored 2026-12-22** (snapshot 35; ceiling 162; `manual` from `entry_picks`): fresh rolling_mean_5 60 = 0.370,
+  fpl_ep 64 = 0.395, lgbm 53 = 0.327, lgbm_xp 34 = 0.210. Means GW11-16 (all four): 0.295 / 0.335 / 0.362 / 0.297. User 62
+  (followed `lgbm`'s XI: captain Gibbs-White 2, Calvert-Lewin 11 benched; Barnes 18 was the best captain), XI 62 / 88 = 0.705;
+  models on the user's 15: 0.852 / 0.852 / 0.705 / 0.750. Per-player MAE 2.21 / 2.18 / 2.05 / 2.32, Spearman 0.347 / 0.363 /
+  0.429 / 0.253 (`lgbm` best live Spearman yet). Rank 1.77m -> 2.41m. Ledger: Hill vs Davis final +18 (GW13-16); Gibbs-White
+  -5 running; Barnes -6 running; Kayode 0 vs Van Hecke 3 (-3). Captain record GW11-16 on the user's squad: `lgbm` 32,
+  `fpl_ep` 29, user 28, hindsight 70 (see model-scoreboard.md section 2).
 - GW11 run 2026-11-09 (snapshot 15): squad = GW10
   picks, bank 1.6m, 1 free, bench boost left, no blank / double GWs in the schedule. Calvert-Lewin ->
   N.Jackson is the best single transfer for `lgbm` (+5.9), `fpl_ep` and `rolling_mean_5`; no hit is worth

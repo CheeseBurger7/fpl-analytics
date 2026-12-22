@@ -13,7 +13,7 @@ previous-squad input and a transfer-cost term.
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import duckdb
 
@@ -60,11 +60,14 @@ def optimize_squad(
     budget: int = BUDGET,
     fixed_squad: Collection[int] | None = None,
     bench_weight: float = 0.001,
+    captain_pool: Collection[int] | None = None,
 ) -> Selection:
     """Best squad + XI + captain. ``fixed_squad`` restricts the squad to exactly those ids.
 
     ``bench_weight`` gives bench players a token weight so ties resolve towards a useful bench;
-    keep it far below one point so it never trades off against the XI.
+    keep it far below one point so it never trades off against the XI. ``captain_pool`` (e.g.
+    the most-owned players, see ``fpl.live.captain_pool``) limits the captain bonus to those ids;
+    with no pool member in the XI the captain is the best predicted starter.
     """
     try:
         import numpy as np
@@ -111,7 +114,9 @@ def optimize_squad(
     cons = LinearConstraint(a, [lo for _, lo, _ in rows], [hi for _, _, hi in rows])
 
     pts = np.array([p.points for p in players], dtype=float)
-    cost = np.concatenate([-bench_weight * pts, -(1 - bench_weight) * pts, -pts])
+    pool = None if captain_pool is None else set(captain_pool)
+    cpts = pts if pool is None else pts * np.array([p.id in pool for p in players])
+    cost = np.concatenate([-bench_weight * pts, -(1 - bench_weight) * pts, -cpts])
     lb, ub = np.zeros(3 * n), np.ones(3 * n)
     if fixed_squad is not None:
         fixed = set(fixed_squad)
@@ -124,13 +129,22 @@ def optimize_squad(
     squad = tuple(players[i].id for i in range(n) if z[X + i])
     xi = tuple(players[i].id for i in range(n) if z[S + i])
     captain = next(players[i].id for i in range(n) if z[C + i])
-    return Selection(squad, xi, captain, float(-res.fun), sum(
+    sel = Selection(squad, xi, captain, float(-res.fun), sum(
         p.price for i, p in enumerate(players) if z[X + i]))
+    if pool is not None and captain not in pool:  # no pool member starts: earned no bonus
+        pts_by_id = {p.id: p.points for p in players}
+        best = max(xi, key=pts_by_id.__getitem__)
+        sel = replace(sel, captain=best, objective=sel.objective + pts_by_id[best])
+    return sel
 
 
-def pick_lineup(players: Sequence[Player], squad: Collection[int]) -> Selection:
+def pick_lineup(
+    players: Sequence[Player],
+    squad: Collection[int],
+    captain_pool: Collection[int] | None = None,
+) -> Selection:
     """Best XI and captain from an existing 15 (``players`` may be the whole pool)."""
-    return optimize_squad(players, budget=10**9, fixed_squad=squad)
+    return optimize_squad(players, budget=10**9, fixed_squad=squad, captain_pool=captain_pool)
 
 
 def score_selection(sel: Selection, points: Mapping[int, float]) -> float:

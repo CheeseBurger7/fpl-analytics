@@ -15,7 +15,9 @@ from fpl.backtest import default_baselines, format_summary, load_dataset, run_ba
 from fpl.history import DEFAULT_CACHE, FIRST_SEASON, import_seasons, make_http, seasons_between
 from fpl.ingest import export_snapshot_parquet, sync_element_history, sync_entry, take_snapshot
 from fpl.live import (
+    CAPTAIN_POOL_SIZE,
     blind_accuracy,
+    captain_pool,
     live_features,
     mean_captured,
     player_pool,
@@ -98,6 +100,9 @@ def build_parser() -> argparse.ArgumentParser:
     bp.add_argument("--model", action="store_true",
                     help="also freeze lgbm and lgbm_xp fed FPL's ep as xp "
                          "(needs lightgbm; ~30s to train)")
+    bp.add_argument("--captain-pool", type=int, default=CAPTAIN_POOL_SIZE, metavar="K",
+                   help="captain only among the K most-owned players (best starter if none "
+                        "starts); 0 = any player (default %(default)s)")
 
     bs = sub.add_parser("blind-score", help="score a frozen blind-pick file")
     bs.add_argument("--gw", type=int, help="one gameweek (default blind_gw<N>.json)")
@@ -119,6 +124,9 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--discount", type=float, default=1.0, help="weight per later gameweek")
     t.add_argument("--predictor", default="lgbm",
                    choices=["lgbm", "lgbm_xp", "rolling_mean_5", "fpl_ep"])
+    t.add_argument("--captain-pool", type=int, default=CAPTAIN_POOL_SIZE, metavar="K",
+                   help="captain only among the K most-owned players (best starter if none "
+                        "starts); 0 = any player (default %(default)s)")
 
     pb = sub.add_parser("backtest-planner", help="season-long transfer planner vs hold, on actuals")
     pb.add_argument("--season", action="append", help="season to evaluate (repeatable)")
@@ -241,9 +249,10 @@ def suggest_transfers(store: Store, args: argparse.Namespace, entry_id: int) -> 
     if args.free is None:
         args.free = next_free(history)
     pts = horizon_predictions(con, args.season, args.gw, args.horizon, args.predictor)
+    cpool = captain_pool(con, sid, args.captain_pool) if args.captain_pool else None
     plans = plan_transfers(
         pool, pts, squad, bank=bank or 0, free_transfers=args.free,
-        max_transfers=args.max_transfers, discount=args.discount,
+        max_transfers=args.max_transfers, discount=args.discount, captain_pool=cpool,
     )  # fmt: skip
     best = best_plan(plans)
     print(f"squad from GW{pick_gw}, bank {(bank or 0) / 10:.1f}, {args.free} free, "
@@ -255,12 +264,13 @@ def suggest_transfers(store: Store, args: argparse.Namespace, entry_id: int) -> 
     print(f"chips left: {', '.join(chips_left(history, args.gw)) or 'none'}"
           + ("" if args.chips else " (add --chips to evaluate them)"))
     print(f"{plans[0].net:.1f} for the unchanged squad; best gains {best.net - plans[0].net:+.1f}")
-    print(f"captain GW{args.gw}: {names[best.captain[0]]}")
+    print(f"captain GW{args.gw}: {names[best.captain[0]]}"
+          + (f" (pool: {args.captain_pool} most owned)" if cpool else ""))
     if args.chips:
         left = chips_left(history, args.gw)
         base, options = evaluate_chips(
             pool, pts, squad, left, bank=bank or 0, free_transfers=args.free,
-            max_transfers=args.max_transfers, discount=args.discount,
+            max_transfers=args.max_transfers, discount=args.discount, captain_pool=cpool,
         )  # fmt: skip
         print(f"-- chips vs the best chip-free plan (net {base.net:.1f}); gain, GW played:")
         for chip in left:
@@ -283,7 +293,8 @@ def _names(names: dict[int, str], ids: tuple[int, ...]) -> str:
 
 
 def blind_pick(
-    store: Store, season: str, gw: int, entry_id: int | None, out: Path, model: bool = False
+    store: Store, season: str, gw: int, entry_id: int | None, out: Path, model: bool = False,
+    captain_pool_size: int = CAPTAIN_POOL_SIZE,
 ) -> None:
     live = live_features(store.con, season, gw)
     names = dict(store.con.execute(
@@ -297,6 +308,10 @@ def blind_pick(
         ).fetchall()]
     result: dict = {"season": season, "gw": gw, "snapshot_id": live.snapshot_id,
                     "last_played": live.last_played, "predictors": {}}  # fmt: skip
+    cpool = None
+    if captain_pool_size:  # also read by blind-score for the user's squad (``squad-cp``)
+        cpool = result["captain_pool"] = captain_pool(store.con, live.snapshot_id,
+                                                      captain_pool_size)
     preds = predictions(live)
     if model:
         from fpl.live import ep_model_predictions
@@ -324,7 +339,7 @@ def blind_pick(
                     "WHERE snapshot_id = ?", [live.snapshot_id]).fetchall()
                 if i in squad and i not in ids
             ]  # fmt: skip
-            mine = pick_lineup(padded, squad)
+            mine = pick_lineup(padded, squad, cpool)
             entry["entry"] = {"squad": mine.squad, "xi": mine.xi, "captain": mine.captain,
                               "predicted_points": mine.objective}  # fmt: skip
         result["predictors"][name] = entry
@@ -398,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
             env_id = os.environ.get("FPL_ENTRY_ID")
             eid = args.entry_id or (int(env_id) if env_id else None)
             out = args.out or Path(f"data/processed/blind_gw{args.gw}.json")
-            blind_pick(store, args.season, args.gw, eid, out, args.model)
+            blind_pick(store, args.season, args.gw, eid, out, args.model, args.captain_pool)
         elif args.command == "transfers":
             env_id = os.environ.get("FPL_ENTRY_ID")
             eid = args.entry_id or (int(env_id) if env_id else None)
@@ -431,18 +446,32 @@ def main(argv: list[str] | None = None) -> int:
                     if not args.all:
                         raise
                     print(f"GW{frozen['gw']}: skipped ({e})")
+            names = dict(store.con.execute(
+                "SELECT element_id, web_name FROM player_snapshots WHERE snapshot_id = "
+                "(SELECT MAX(snapshot_id) FROM snapshots)").fetchall())  # fmt: skip
             for gw, res in scored.items():
                 for name, by_who in res.items():
                     for who, r in by_who.items():
-                        print(f"GW{gw:<3d}{name:15s} {who:6s} {r['achieved']:6.1f} / "
-                              f"{r['ceiling']:6.1f} = {r['captured_fraction']:.3f}")
+                        print(f"GW{gw:<3d}{name:15s} {who:8s} {r['achieved']:6.1f} / "
+                              f"{r['ceiling']:6.1f} = {r['captured_fraction']:.3f}  "
+                              f"C {names.get(r['captain'], r['captain'])} "
+                              f"{r['captain_points']:.0f} (best {r['best_captain_points']:.0f})")
                 for name, a in accuracy[gw].items():
                     print(f"GW{gw:<3d}{name:15s} per-player (pred >= 1.0): n={a['n']} "
                           f"MAE {a['mae']:.2f} Spearman {a['spearman']:.3f}")
             if len(scored) > 1:
                 print(f"-- mean over {len(scored)} gameweeks ({sorted(scored)})")
+                caps: dict[tuple[str, str], list[float]] = {}
+                for res in scored.values():
+                    for name, by_who in res.items():
+                        for who, r in by_who.items():
+                            c = caps.setdefault((name, who), [0.0, 0.0])
+                            c[0] += r["captain_points"]
+                            c[1] += r["best_captain_points"]
                 for (name, who), (mean, n) in mean_captured(scored).items():
-                    print(f"{name:15s} {who:6s} {mean:.3f} (n={n})")
+                    got, best = caps[(name, who)]
+                    print(f"{name:15s} {who:8s} {mean:.3f} (n={n})  "
+                          f"captain pts {got:.0f} of {best:.0f} best")
         elif args.command == "entry":
             n = sync_entry(client, store, args.entry_id)
             print(f"{n} gameweeks of picks")

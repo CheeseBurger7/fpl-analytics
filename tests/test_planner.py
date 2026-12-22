@@ -143,3 +143,13 @@ def test_availability_uses_the_latest_snapshots_flags_for_its_next_gameweek_only
         assert availability(c, 9) == {1: 1.0, 2: 0.75, 3: 0.0}  # unflagged player 4 is absent
         assert availability(c, 10) == {}  # the flags say nothing about a later gameweek
         assert availability(c, 8) == {}
+
+
+def test_captain_pool_limits_planner_captain_and_falls_back():
+    pts = _points({5: 9.0})  # 5 is the best starter
+    free = plan_transfers(_pool(), [pts], range(1, 16), max_transfers=0)[0]
+    assert free.captain == (5,)
+    (lim,) = plan_transfers(_pool(), [pts], range(1, 16), max_transfers=0, captain_pool=[3])
+    assert lim.captain == (3,) and lim.gross == pytest.approx(free.gross - 6.0)
+    (fb,) = plan_transfers(_pool(), [pts], range(1, 16), max_transfers=0, captain_pool=[17])
+    assert fb.captain == (5,) and fb.gross == pytest.approx(free.gross)

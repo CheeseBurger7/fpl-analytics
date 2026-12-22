@@ -125,6 +125,20 @@ def test_score_blind_scores_manual_team_against_its_best_lineup():
         res = score_blind(s.con, frozen)["manual"]["entry"]
     assert res["achieved"] == sum(xi) + 14
     assert res["ceiling"] >= res["achieved"]  # best XI + captain from the same 15
+    assert res["captain"] == 14 and res["captain_points"] == 14 and res["best_captain_points"] == 15
+
+
+def test_score_blind_scores_each_predictor_on_the_manual_squad_with_captain_pool():
+    xi = [1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14]
+    frozen = _frozen(xi)
+    frozen["manual"] = {"xi": xi, "bench": [2, 7, 12, 15], "captain": 14}
+    frozen["predictors"]["p"]["predicted"] = {str(i): float(i) for i in range(1, 16)}
+    frozen["captain_pool"] = [12]  # a MID who only starts if captained
+    with _blind_store(True) as s:
+        res = score_blind(s.con, frozen)["p"]
+    assert res["squad"]["captain"] == 15 and res["squad"]["captured_fraction"] == 1
+    assert res["squad-cp"]["captain"] == 12 and res["squad-cp"]["captain_points"] == 12
+    assert res["squad-cp"]["achieved"] < res["squad"]["achieved"]
 
 
 def test_blind_accuracy_perfect_and_reversed_ranking():
