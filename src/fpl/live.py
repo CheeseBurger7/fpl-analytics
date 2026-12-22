@@ -23,6 +23,7 @@ from fpl.features import FEATURE_COLUMNS, feature_sql
 from fpl.optimizer import Player, Selection, optimize_squad, pick_lineup, score_selection
 
 _SHADOWED = ("hist_player_gw", "hist_players", "hist_teams")
+CAPTAIN_POOL_SIZE = 10  # most-owned players who may earn the captain bonus (see decisions.md)
 
 
 @dataclass(frozen=True)
@@ -203,12 +204,27 @@ def player_pool(
     return [Player(i, pos, team, cost, points[i]) for i, pos, team, cost in rows if i in points]
 
 
+def captain_pool(
+    con: duckdb.DuckDBPyConnection, snapshot_id: int, k: int = CAPTAIN_POOL_SIZE
+) -> list[int]:
+    """The ``k`` most-owned players (``selected_by_percent``) in a snapshot, most owned first."""
+    return [i for (i,) in con.execute(
+        "SELECT element_id FROM player_snapshots WHERE snapshot_id = ? "
+        "ORDER BY selected_by_percent DESC NULLS LAST, element_id LIMIT ?", [snapshot_id, k],
+    ).fetchall()]  # fmt: skip
+
+
 def score_blind(con: duckdb.DuckDBPyConnection, frozen: dict) -> dict[str, dict]:
     """Score frozen ``blind-pick`` output on actual points against the hindsight ceiling.
 
     Per predictor: the fresh squad's achieved points vs ``optimize_squad`` on actuals over the same
     pool and budget, and (if present) the user's own squad vs its best hindsight lineup. Scoring
     is ``score_selection`` (no auto-subs). Raises if the gameweek is unfinished or incomplete.
+
+    With a ``manual`` team, each predictor also gets ``squad`` (its XI + captain from the user's
+    real 15) and ``squad-cp`` (the same with the captain limited to the frozen ``captain_pool``, or
+    the snapshot's ``CAPTAIN_POOL_SIZE`` most owned for older files). Every result carries the
+    captain, his points and the hindsight best captain's points.
     """
     gw, sid = frozen["gw"], frozen["snapshot_id"]
     # Latest snapshot, not the frozen one: only it knows whether the fixtures have finished.
@@ -251,8 +267,15 @@ def score_blind(con: duckdb.DuckDBPyConnection, frozen: dict) -> dict[str, dict]
     if manual:
         squad = [*manual["xi"], *manual["bench"]]
         pool = [Player(i, *info[i], actual.get(i, 0.0)) for i in squad]
+        best = pick_lineup(pool, squad)
         sel = _as_selection({"squad": squad, "xi": manual["xi"], "captain": manual["captain"]})
-        out["manual"] = {"entry": _result(sel, pick_lineup(pool, squad), actual)}
+        out["manual"] = {"entry": _result(sel, best, actual)}
+        cpool = frozen.get("captain_pool") or captain_pool(con, sid)
+        for name, entry in frozen["predictors"].items():
+            pred = {int(i): v for i, v in entry["predicted"].items()}
+            mine = [Player(i, *info[i], pred.get(i, 0.0)) for i in squad]
+            out[name]["squad"] = _result(pick_lineup(mine, squad), best, actual)
+            out[name]["squad-cp"] = _result(pick_lineup(mine, squad, cpool), best, actual)
     return out
 
 
@@ -321,4 +344,5 @@ def _as_selection(d: dict) -> Selection:
 def _result(sel: Selection, best: Selection, actual: dict[int, float]) -> dict:
     achieved, ceiling = score_selection(sel, actual), score_selection(best, actual)
     return {"achieved": achieved, "ceiling": ceiling, "captured_fraction": achieved / ceiling,
-            "captain_points": actual.get(sel.captain, 0.0)}  # fmt: skip
+            "captain": sel.captain, "captain_points": actual.get(sel.captain, 0.0),
+            "best_captain_points": actual.get(best.captain, 0.0)}  # fmt: skip

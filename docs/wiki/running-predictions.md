@@ -91,6 +91,11 @@ fpl blind-score --gw N                 # achieved vs hindsight ceiling, captured
                                        # frozen file has a hand-added `manual` {xi, bench, captain} key
 fpl blind-score --all                  # all finished GWs with means
 ```
+Every `blind-score` line ends with `C <captain> <pts> (best <pts>)`. With `manual` in the file it also prints
+`squad` / `squad-cp` rows per predictor: its lineup on your real 15 without / with the captain pool. These replace
+the by-hand `entry` rows of the scoreboard (GW11-16 were computed by hand and match `squad`).
+`fpl transfers` and `blind-pick` limit the captain to the 10 most-owned players by default (`--captain-pool K`,
+`0` = anyone; decisions.md "Captaincy"). The printed captain says `(pool: 10 most owned)`.
 **Always pass `--model`.** Without it the file has only `rolling_mean_5` and `fpl_ep`; the model that
 drives `fpl transfers` (`lgbm`) would be unscored. Check the printed lines list all four predictors
 (`rolling_mean_5`, `fpl_ep`, `lgbm`, `lgbm_xp(ep)`) before the first kickoff. (GW8-10 files lack `lgbm`:

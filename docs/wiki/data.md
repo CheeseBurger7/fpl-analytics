@@ -19,6 +19,9 @@ DuckDB file `data/processed/fpl.duckdb` (gitignored). Do not commit anything und
   the current season). Not available for unplayed GWs yet (see task-log.md). Not used by any model (odds features tried, no clear gain).
 
 ## Gotchas
+- FPL `ep_next` equals `form` for ~half the players (351 / 683 on snapshot 33), and `form` is the mean over games in the
+  last 30 days. When that window holds exactly 5 GWs, `fpl_ep` == `rolling_mean_5` for most players (GW16 freeze: 632 / 677
+  identical; GW14-15 only ~343, the window held 4 GWs). Treat the two as one vote in such weeks; not a bug.
 - `element_id` / `team_id` are only stable within a season; the cross-season key is `hist_players.code`.
 - DGW = two rows in the same round; blank = no row; 0-minute rows exist when the team played.
 - **`xp` missing = 0 for whole rounds** in vaastav (2025-26: 27 of 38 rounds; 2026-27: GW2, GW6;

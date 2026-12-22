@@ -12,9 +12,13 @@ Start from `main`; read `status.md`, `glossary.md`, `decisions.md`.
    `model-scoreboard.md`, before the first kickoff (add the user's squad as `entry`, see below), `fpl transfers --gw N`; after
    the GW `fpl snapshot`, `fpl blind-score --gw N` and `--all`. Record the numbers in `status.md`. The live
    `ep` history is the only clean test of the `xp` / `ep`-as-`xp` question; GW8-9 exist so far.
-2. **GW16:** user chose Van Hecke -> Kayode 2026-12-17 (ledger row added). GW16 frozen 2026-12-17 (snapshot 33). Next: optional re-freeze on
-   2026-12-19 before 12:30 if news moves (Calvert-Lewin 75%); after the deadline `fpl entry` + `manual` from `entry_picks` GW16. Ledger rows
-   still open: Hill vs Davis (ends GW16), Gibbs-White vs Palmer (ends GW17), Barnes vs Gomez (ends GW18).
+2. **GW16 scored 2026-12-22.** Next: GW17 plan + freeze (squad = GW16 picks). Ledger rows still open: Gibbs-White vs Palmer
+   (ends GW17), Barnes vs Gomez (ends GW18), Kayode vs Van Hecke (ends GW19).
+3. **Captain pool, adopted 2026-12-22** (decisions.md "Captaincy"; default 10 most owned in `fpl transfers` and
+   `blind-pick`). Track `squad` vs `squad-cp` captain points in `blind-score --all` each GW; revisit around GW26 (the
+   pool hurt `fpl_ep` live GW10-16). Idea: rank the pool by ownership among players priced >= 7.0m to drop cheap
+   enablers (untested). Transfers since GW14 were "best minimum" picks with
+   predicted gains of +3-7 over 4 GWs, inside noise: consider rolling the free transfer unless a line clears ~+8 under `lgbm`.
 
 ## Current-GW notes (GW10-12, run 2026-11-03, squad = GW9 picks, bank 1.7, 1 free, bench boost left)
 - `lgbm` (default): hold 150.7; best 1 transfer Gibbs-White -> Mbeumo 155.7 (+5.0); 2 transfers 155.3;

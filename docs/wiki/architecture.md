@@ -45,10 +45,12 @@ windows count fixtures played (blanks skipped). Columns: `mins_per_fix_{3,5,10}`
 
 ## optimizer.py
 - `Player(id, position, team, price, points)`; positions 1 GK, 2 DEF, 3 MID, 4 FWD; price in tenths.
-- `optimize_squad(players, budget=1000, fixed_squad=None, bench_weight=0.001) -> Selection`
+- `optimize_squad(players, budget=1000, fixed_squad=None, bench_weight=0.001, captain_pool=None) -> Selection`
   (squad, xi, captain, objective, cost). Rules: 15 players as 2/5/5/3, at most 3 per club, XI
   formation bounds, captain doubled. No transfers, hits or chips yet.
-- `pick_lineup(players, squad)`: best XI and captain from a fixed 15.
+- `pick_lineup(players, squad, captain_pool=None)`: best XI and captain from a fixed 15.
+- `captain_pool` (both, and `plan_transfers`): only those ids earn the captain bonus in the MILP; if none starts,
+  the captain is the best predicted starter (objective / `gross` include his bonus).
 - `score_selection(sel, points)`: XI plus captain bonus, no auto-subs.
 - `CapturedFractionHook(con)`: backtest hook giving `achieved_points`, `ceiling_points` and
   `captured_fraction` (fresh squad per GW, same pool and budget, scored on actual points). Position
@@ -62,12 +64,16 @@ windows count fixtures played (blanks skipped). Columns: `mins_per_fix_{3,5,10}`
   snapshot `now_cost`), then runs `feature_sql`. Adds `ep` (`ep_this` if the gameweek is the
   snapshot's current one, else `ep_next`).
 - `predictions(live)`: rolling_mean_5 and fpl_ep on common players; `player_pool(con, live, pts)`.
+- `captain_pool(con, snapshot_id, k=CAPTAIN_POOL_SIZE)`: the k (10) most-owned players (`selected_by_percent`).
 - `fpl blind-score --all` scores every finished `blind_gw*.json` and prints mean captured
-  fraction per predictor (`live.mean_captured`); unfinished gameweeks are skipped.
-- `fpl blind-pick --gw N [--entry-id]` freezes predictions and picks to `data/processed/blind_gw<N>.json`.
+  fraction and captain points (got / hindsight best) per predictor and row kind; unfinished gameweeks are skipped.
+- `fpl blind-pick --gw N [--entry-id] [--captain-pool K]` freezes predictions and picks to
+  `data/processed/blind_gw<N>.json`, plus the `captain_pool` ids (used for the `entry` lineup).
 - `score_blind(con, frozen)` / `fpl blind-score --gw N`: achieved vs hindsight-ceiling points and
-  captured fraction per predictor (`fresh`, and `entry` if present); needs the GW finished in the
-  latest snapshot and its `element_history` rows.
+  captured fraction per predictor (`fresh`, and `entry` if present); with a `manual` team also `squad`
+  (each predictor's XI + captain on the user's real 15) and `squad-cp` (same, captain limited to the file's
+  `captain_pool`, or the frozen snapshot's 10 most owned). Every result has `captain`, `captain_points`,
+  `best_captain_points`. Needs the GW finished in the latest snapshot and its `element_history` rows.
 
 ## replay.py
 - `free_transfers(history)`: free transfers going into each GW, rebuilt from recorded transfer counts
@@ -79,7 +85,7 @@ windows count fixtures played (blanks skipped). Columns: `mins_per_fix_{3,5,10}`
 
 ## planner.py
 - `plan_transfers(players, points, squad, bank=, free_transfers=1, max_transfers=3, discount=1.0,
-  sell_prices=None) -> list[Plan]`: `points[g][id]` is predicted points in horizon gameweek g. One
+  sell_prices=None, captain_pool=None) -> list[Plan]`: `points[g][id]` is predicted points in horizon gameweek g. One
   MILP per transfer count k (fixed post-transfer squad, per-GW XI and captain, budget = bank + sale
   value, 3-per-club, quotas); `Plan.net = gross - 4 * max(0, k - free)`.
 - `best_plan(plans, margin=1.0)`: fewest transfers within `margin` points of the best net.
