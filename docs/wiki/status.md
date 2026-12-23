@@ -1,4 +1,4 @@
-# Status (last updated: 2026-12-22, GW16 scored, captain pool; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
+# Status (last updated: 2026-12-22, GW16 scored, captain pool, GW17 plan + frozen, Calafiori -> Hall chosen 2026-12-23; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
 
 ## Done
 | PR | What |
@@ -147,6 +147,10 @@ Standing chores (do whenever a GW passes):
   0.429 / 0.253 (`lgbm` best live Spearman yet). Rank 1.77m -> 2.41m. Ledger: Hill vs Davis final +18 (GW13-16); Gibbs-White
   -5 running; Barnes -6 running; Kayode 0 vs Van Hecke 3 (-3). Captain record GW11-16 on the user's squad: `lgbm` 32,
   `fpl_ep` 29, user 28, hindsight 70 (see model-scoreboard.md section 2).
+- **GW17 plan 2026-12-22** (snapshot 35, 1 free, bank 1.6m, first kickoff 2026-12-26 12:30): recommended Calafiori ->
+  Hall, **chosen by the user 2026-12-23** (+5.2 / +10.4 / +10.4 / +6.1, positive under all four; bank 1.9). No -4 pair beats it under every model. Captain:
+  `lgbm` + pool Rogers, `ep` models Haaland, `lgbm_xp` Wirtz; advised Haaland (three of four models' top pool pick, 90 min
+  and 6+ pts in each of GW12-16). Frozen to `blind_gw17.json`. Details: model-scoreboard.md section 4.
 - GW11 run 2026-11-09 (snapshot 15): squad = GW10
   picks, bank 1.6m, 1 free, bench boost left, no blank / double GWs in the schedule. Calvert-Lewin ->
   N.Jackson is the best single transfer for `lgbm` (+5.9), `fpl_ep` and `rolling_mean_5`; no hit is worth

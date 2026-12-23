@@ -141,6 +141,20 @@ the horizon is over (compare the transfer's player points with the sold player's
 | 14 | **Palmer -> Gibbs-White** (free, made 2026-12-04; bank 0.8 -> 2.4) | Positive under all four on snapshot 24: +7.0 / +16.8 / +8.0 / +7.0 (lgbm / fpl_ep / rm5 / lgbm_xp); best minimum | +7.0 (`lgbm`) over GW14-17 | GW14: Gibbs-White 3 vs Palmer 5 (82 min) (-2). Counterfactual Barnes 2 (Gibbs-White +1). GW15: Gibbs-White 2 vs Palmer 7 (-5). GW16: Gibbs-White 2 (captained, 4) vs Palmer 0 (0 min) (+2). Running -5, GW17 pending |
 | 15 | **Gomez -> Barnes** (free, made 2026-12-11; bank 2.4 -> 1.0) | `fpl_ep`'s best single; positive under all four with real selling prices on snapshot 26: +3.7 / +20.8 / +12.0 / +8.3 (lgbm / fpl_ep / rm5 / lgbm_xp); best minimum. Rejected: Cunha, Groß, De Cuyper, Vuskovic routes (all below it under every model) | +3.7 (`lgbm`) over GW15-18 | GW15: Barnes 3 (75 min) vs Gomez 11 (-8). GW16: Barnes 18 vs Gomez 16 (2 min, 16 pts) (+2). Running -6, GW17-18 pending |
 | 16 | **Van Hecke -> Kayode** (free, chosen 2026-12-17; bank 1.0 -> 1.6) | Best minimum under all four on snapshots 31-32: +3.3 / +11.2 / +8.8 / +10.9 (lgbm / fpl_ep / rm5 / lgbm_xp); not the top single of any model. Van Hecke `d` 75%, FDR 4 3 4 5. Rejected: Tavernier -> Neto (`lgbm` +7.3, `lgbm_xp` -12.3), N.Jackson and Manzambi routes, every -4 pair (none beats it under all four) | +3.3 (`lgbm`) over GW16-19 | GW16: Kayode 0 (90 min) vs Van Hecke 3 (90 min) (-3). Counterfactuals: Neto 2 (Tavernier 3), Ajayi 1 (Konsa 1), Szoboszlai 2 (Rogers 2), Manzambi 11, N.Jackson 2. Running -3, GW17-19 pending |
+| 17 | **Calafiori -> Hall** (free, chosen 2026-12-23; bank 1.6 -> 1.9) | Best minimum under all four on snapshot 35: +5.2 / +10.4 / +10.4 / +6.1 (lgbm / fpl_ep / rm5 / lgbm_xp); not the top single of any model. Calafiori 0 min in GW13 and GW16; Hall 90 min in each of GW11-16. Rejected (user-raised, cross-scored): Calafiori -> De Cuyper +6.5 / +5.6 / +8.8 / 0.0 (bank 1.3); Evanilson -> Thiago +3.2 / 0.0 / 0.0 / -5.4; Tavernier -> Manzambi +0.2 / +12.8 / +12.8 / -2.4; Tavernier -> Gomez (MID) +3.8 / +10.8 / +13.6 / -4.8; Tavernier -> Neto +7.8 / +10.4 / +10.4 / +3.3; Tavernier -> Alysson +0.9 / +19.2 / +19.2 / -3.9; every -4 pair (none positive under all four) | +5.2 (`lgbm`) over GW17-20 | GW17-20 pending. Counterfactuals to track: De Cuyper, Thiago, Manzambi, Gomez (MID), Neto |
+
+Model plans at the GW17 decision (2026-12-22, snapshot 35, squad = GW16 picks, bank 1.6m, 1 free, bench boost left,
+GW17-20, 10 fixtures in every GW to GW22; first GW17 kickoff 2026-12-26 12:30). Real selling prices; captain pool = 10 most
+owned (first plan with it). Hold `lgbm` 187.5 / `fpl_ep` 288.0 / rm5 278.4 / `lgbm_xp` 282.3. Best single: `lgbm` Tavernier ->
+Neto +7.8; `fpl_ep` / rm5 Tavernier -> Alysson +19.2; `lgbm_xp` Konsa -> Ajer +14.6. Best with a hit: `lgbm` Calafiori + Wirtz ->
+Gabriel + Neto +12.0; `fpl_ep` / rm5 Rogers + Tavernier -> Alysson + O.Dango +28.0 / +31.2; `lgbm_xp` Konsa + Rogers -> Ajer +
+Szoboszlai +24.3. Cross-scored (lgbm / fpl_ep / rm5 / lgbm_xp): **Calafiori -> Hall +5.2 / +10.4 / +10.4 / +6.1 (bank 1.9; best
+minimum)**; Konsa -> Hall same gains, bank 0.9; Tavernier -> Neto +7.8 / +10.4 / +10.4 / +3.3; Muharemović -> Hall +3.7 / +3.2 /
++3.2 / +6.1; Konsa -> De Cuyper +6.5 / +5.6 / +8.8 / +0.0; Tavernier -> Alysson +0.9 / +19.2 / +19.2 / -3.9; Tavernier ->
+Szoboszlai +2.6 / +4.4 / +0.8 / +13.6; Evanilson -> N.Jackson +4.1 / +7.2 / +7.2 / -4.5. Context: Hall 5.2m, 90 min in each of
+GW12-16 (10 / 3 / 2 / 9 / 7), FDR H4 H2 A4 A3; Calafiori 0 min in GW13 and GW16, sells 5.5. GW17 captain (after Calafiori ->
+Hall): `lgbm` with pool Rogers 4.8 (Barnes 5.3 without the pool; Haaland 3.6), `fpl_ep` / rm5 Haaland 8.4, `lgbm_xp` Wirtz 9.9.
+GW17 frozen 2026-12-22 (snapshot 35, `blind_gw17.json`, all four predictors, `captain_pool` stored; squad = GW16 picks).
 
 Model plans at the GW16 decision (2026-12-15, snapshot 31, squad = GW15 picks, bank 1.0m, 1 free, bench boost left,
 GW16-19, 10 fixtures in every GW; first GW16 kickoff 2026-12-19 12:30). Real selling prices as for GW15. Hold `lgbm` 190.8 /
