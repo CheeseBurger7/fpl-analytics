@@ -12,9 +12,10 @@ Start from `main`; read `status.md`, `glossary.md`, `decisions.md`.
    `model-scoreboard.md`, before the first kickoff (add the user's squad as `entry`, see below), `fpl transfers --gw N`; after
    the GW `fpl snapshot`, `fpl blind-score --gw N` and `--all`. Record the numbers in `status.md`. The live
    `ep` history is the only clean test of the `xp` / `ep`-as-`xp` question; GW8-9 exist so far.
-2. **GW17 planned + frozen 2026-12-22; user chose Calafiori -> Hall 2026-12-23** (ledger row 17; captain advice Haaland,
-   overriding the pool rule's Rogers). Next: optional re-freeze on 2026-12-26 before 12:30, after the deadline `fpl entry` + `manual` from `entry_picks` GW17. Ledger rows still open: Gibbs-White vs Palmer
-   (ends GW17), Barnes vs Gomez (ends GW18), Kayode vs Van Hecke (ends GW19), Hall vs Calafiori (ends GW20).
+2. **GW17 scored 2026-12-28; GW18 planned + frozen 2026-12-28** (snapshot 36; user chose Konsa -> De Cuyper 2026-12-28, ledger
+   row 18; squad in the frozen file = GW17 picks). Next: after the GW18 deadline `fpl entry` + `manual` from `entry_picks` GW18 into
+   `blind_gw18.json`, then score; GW19 deadline follows on 2027-01-01, so plan GW19 straight after. Ledger rows still open: Barnes vs
+   Gomez (ends GW18), Kayode vs Van Hecke (ends GW19), Hall vs Calafiori (ends GW20), De Cuyper vs Konsa (ends GW21).
 3. **Captain pool, adopted 2026-12-22** (decisions.md "Captaincy"; default 10 most owned in `fpl transfers` and
    `blind-pick`). Track `squad` vs `squad-cp` captain points in `blind-score --all` each GW; revisit around GW26 (the
    pool hurt `fpl_ep` live GW10-16). Idea: rank the pool by ownership among players priced >= 7.0m to drop cheap
