@@ -1,4 +1,4 @@
-# Status (last updated: 2026-12-22, GW16 scored, captain pool, GW17 plan + frozen, Calafiori -> Hall chosen 2026-12-23; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
+# Status (last updated: 2026-12-28, GW17 scored, GW18 plan + frozen, Konsa -> De Cuyper chosen; earlier: 2026-12-22, GW16 scored, captain pool, GW17 plan + frozen, Calafiori -> Hall chosen 2026-12-23; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
 
 ## Done
 | PR | What |
@@ -32,6 +32,7 @@
 | (not merged) | Component models + lagged goal/assist/xG rates tried and reverted: no gain vs `lgbm` |
 | #17 | `fpl.horizon` per-horizon models (better MAE, no planner gain; opt-in); LightGBM tuning sweep: defaults kept |
 | (this PR) | Captain pool: `captain_pool` in `optimize_squad` / `pick_lineup` / `plan_transfers`, `--captain-pool K` (default 10 most owned) in `fpl transfers` / `blind-pick`; `blind-score` prints captain pts vs hindsight and per-predictor `squad` / `squad-cp` rows on the `manual` 15. Backtest (147 GWs, own squad): `lgbm` captain 7.04 -> 7.30 pts / GW |
+| (this PR) | GW17 scored (snapshot 36, ceiling 147): fresh rm5 0.340, fpl_ep 0.265, lgbm 0.286, lgbm_xp 0.218; user 51 = XI ceiling (1.000, captain Haaland 12); `lgbm` best MAE 7 / 7 live GWs. GW18 plan (Konsa -> De Cuyper chosen, +4.2 / +12.4 / +16.8 / 0.0) and freeze |
 | #16 | Planner backtest: selling price + auto-subs, sell-price budget fix; ICT features (no gain) |
 
 How to produce a GW's predictions / lineup / transfers: [running-predictions.md](running-predictions.md).
@@ -151,6 +152,15 @@ Standing chores (do whenever a GW passes):
   Hall, **chosen by the user 2026-12-23** (+5.2 / +10.4 / +10.4 / +6.1, positive under all four; bank 1.9). No -4 pair beats it under every model. Captain:
   `lgbm` + pool Rogers, `ep` models Haaland, `lgbm_xp` Wirtz; advised Haaland (three of four models' top pool pick, 90 min
   and 6+ pts in each of GW12-16). Frozen to `blind_gw17.json`. Details: model-scoreboard.md section 4.
+- **GW17 scored 2026-12-28** (snapshot 36; ceiling 147; `manual` from `entry_picks`): fresh rolling_mean_5 50 = 0.340,
+  fpl_ep 39 = 0.265, lgbm 42 = 0.286, lgbm_xp 32 = 0.218. Means GW11-17 (all four): 0.302 / 0.325 / 0.351 / 0.286. User 51 (captain
+  Haaland 12, as advised), XI 51 / 51 = 1.000; models on the user's 15: 0.784 / 0.784 / 0.804 / 0.706 (own captains Barnes / Wirtz,
+  1-2 pts). Per-player MAE 2.31 / 2.29 / 2.11 / 2.29, Spearman 0.180 / 0.195 / 0.302 / 0.138. Rank 2.41m -> 2.89m. Ledger: Gibbs-White
+  vs Palmer final -9 (GW14-17); Barnes -6 running; Kayode -6 running; Hall +1 running (De Cuyper, the rejected alternative, 10).
+- **GW18 plan 2026-12-28** (snapshot 36, 1 free, bank 1.9m, first kickoff 2026-12-29 19:30; GW19 starts 2027-01-01): no single
+  line clears +2 under all four. Recommended Konsa -> De Cuyper (+4.2 / +12.4 / +16.8 / 0.0, bank 0.6; Konsa 0 min in three of
+  GW13-17), **chosen by the user 2026-12-28**; alternative (not taken): roll to 2 free for GW19. Captain: Haaland (`ep` models 9.0; `lgbm` + pool Rogers 4.9). Frozen to
+  `blind_gw18.json`. Details: model-scoreboard.md section 4.
 - GW11 run 2026-11-09 (snapshot 15): squad = GW10
   picks, bank 1.6m, 1 free, bench boost left, no blank / double GWs in the schedule. Calvert-Lewin ->
   N.Jackson is the best single transfer for `lgbm` (+5.9), `fpl_ep` and `rolling_mean_5`; no hit is worth
