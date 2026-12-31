@@ -1,4 +1,4 @@
-# Status (last updated: 2026-12-28, GW17 scored, GW18 plan + frozen, Konsa -> De Cuyper chosen; earlier: 2026-12-22, GW16 scored, captain pool, GW17 plan + frozen, Calafiori -> Hall chosen 2026-12-23; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
+# Status (last updated: 2026-12-31, GW18 scored, GW19 plan (bench boost) + frozen, Tavernier -> Ødegaard chosen; earlier: 2026-12-28, GW17 scored, GW18 plan + frozen, Konsa -> De Cuyper chosen; earlier: 2026-12-22, GW16 scored, captain pool, GW17 plan + frozen, Calafiori -> Hall chosen 2026-12-23; earlier: 2026-12-15, GW15 scored, GW16 plan; earlier: 2026-12-11, GW15 transfer + frozen; earlier: 2026-12-08, GW15 plan; earlier: 2026-12-07, GW14 scored; earlier: 2026-12-04, GW13 scored, GW14 plan + frozen; earlier: 2026-11-30, GW12 scored, GW13 plan + frozen; earlier: 2026-11-27, GW12 transfers + frozen; earlier: 2026-11-25, GW11 scored; earlier: 2026-11-20, GW11 rerun + frozen; earlier: 2026-11-09 GW10 scored; earlier: 2026-11-05 GW10 frozen, Mbeumo transfer chosen; earlier: 2026-11-03 GW9 scored; earlier: 2026-10-29 open-questions pass, `xp` DGW fix, odds ingest)
 
 ## Done
 | PR | What |
@@ -33,6 +33,7 @@
 | #17 | `fpl.horizon` per-horizon models (better MAE, no planner gain; opt-in); LightGBM tuning sweep: defaults kept |
 | (this PR) | Captain pool: `captain_pool` in `optimize_squad` / `pick_lineup` / `plan_transfers`, `--captain-pool K` (default 10 most owned) in `fpl transfers` / `blind-pick`; `blind-score` prints captain pts vs hindsight and per-predictor `squad` / `squad-cp` rows on the `manual` 15. Backtest (147 GWs, own squad): `lgbm` captain 7.04 -> 7.30 pts / GW |
 | (this PR) | GW17 scored (snapshot 36, ceiling 147): fresh rm5 0.340, fpl_ep 0.265, lgbm 0.286, lgbm_xp 0.218; user 51 = XI ceiling (1.000, captain Haaland 12); `lgbm` best MAE 7 / 7 live GWs. GW18 plan (Konsa -> De Cuyper chosen, +4.2 / +12.4 / +16.8 / 0.0) and freeze |
+| (this PR) | GW18 scored (snapshot 37; ceiling 163): fresh rm5 0.264, fpl_ep 0.264, lgbm 0.448, lgbm_xp 0.393; user 80 (rank 2.89m -> 2.25m), XI 80 / 96 = 0.833; `lgbm` best MAE 8 / 8 live GWs. GW19 plan with bench boost (Tavernier -> Ødegaard +8.6 / +9.4 / +10.4 / +10.8) and freeze |
 | #16 | Planner backtest: selling price + auto-subs, sell-price budget fix; ICT features (no gain) |
 
 How to produce a GW's predictions / lineup / transfers: [running-predictions.md](running-predictions.md).
@@ -161,6 +162,18 @@ Standing chores (do whenever a GW passes):
   line clears +2 under all four. Recommended Konsa -> De Cuyper (+4.2 / +12.4 / +16.8 / 0.0, bank 0.6; Konsa 0 min in three of
   GW13-17), **chosen by the user 2026-12-28**; alternative (not taken): roll to 2 free for GW19. Captain: Haaland (`ep` models 9.0; `lgbm` + pool Rogers 4.9). Frozen to
   `blind_gw18.json`. Details: model-scoreboard.md section 4.
+- **GW18 scored 2026-12-31** (snapshot 37; ceiling 163; `manual` from `entry_picks`): fresh rolling_mean_5 43 = 0.264, fpl_ep 43 = 0.264,
+  lgbm 73 = 0.448, lgbm_xp 64 = 0.393. Means GW11-18 (all four): 0.297 / 0.318 / 0.363 / 0.299. User 80 (captain Haaland 2; Rogers 16 was
+  the best captain), XI 80 / 96 = 0.833; models on the user's 15: 0.833 / 0.750 / 0.760 / 0.667. Per-player MAE 2.49 / 2.41 / 2.10 / 2.38,
+  Spearman 0.158 / 0.198 / 0.353 / 0.127. Rank 2.89m -> 2.25m. Ledger: Gomez -> Barnes final +6 (GW15-18); Kayode -7 running; Hall +4
+  running; De Cuyper +1 running (Thiago, rejected for Evanilson, 15).
+- **GW19 plan 2026-12-31** (snapshot 37, 1 free, bank 0.6m, **bench boost in GW19**, the last first-half chip; first kickoff 2027-01-01
+  20:00): recommended Tavernier -> Ødegaard (+8.6 / +9.4 / +10.4 / +10.8, positive under all four and `lgbm`'s top single; bank 0.0),
+  **chosen by the user 2026-12-31**; Hill kept. User-raised Thiago, João Pedro, Rashford, B.Fernandes, Bogle all checked and rejected
+  (ledger row 19).
+  Optional -4: + Hill -> Hume (+8.5 / +13.6 / +18.5 / +22.5 net; -0.2 vs the single under `lgbm`; Hill `d` 75%). Bentley is a dead
+  bench-boost slot (no affordable starting keeper). Captain Haaland under all four (pool). Frozen to `blind_gw19.json`. Details:
+  model-scoreboard.md section 4.
 - GW11 run 2026-11-09 (snapshot 15): squad = GW10
   picks, bank 1.6m, 1 free, bench boost left, no blank / double GWs in the schedule. Calvert-Lewin ->
   N.Jackson is the best single transfer for `lgbm` (+5.9), `fpl_ep` and `rolling_mean_5`; no hit is worth
